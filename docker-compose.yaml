@@ -1,6 +1,10 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        # Reported as service.version. Baked into the image, e.g. APP_VERSION=$(git describe).
+        APP_VERSION: ${APP_VERSION:-dev}
     init: true    # Required so that the python process running inside the container can receive SIGTERM
     ports:
       - "6565:6565"
@@ -12,8 +16,13 @@ services:
       - AB_NAMESPACE=${AB_NAMESPACE?}
       - STORE_MESSAGE_IN_CLOUDSAVE=${STORE_MESSAGE_IN_CLOUDSAVE:-false}
       - LOKI_URL=http://host.docker.internal:3100/loki/api/v1/push
-      - OTEL_EXPORTER_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans
-      - OTEL_TRACES_EXPORTER=zipkin
+      - OTEL_SERVICE_NAME
+      # Tracing stays disabled until this is set to a reachable OTLP collector endpoint.
+      - OTEL_EXPORTER_OTLP_ENDPOINT
+      - OTEL_EXPORTER_OTLP_PROTOCOL
+      - DEPLOYMENT_ENVIRONMENT
+      - LOG_LEVEL
+      - LOG_FORMAT
       - OTEL_METRICS_EXPORTER=none
       - GRPC_VERBOSITY=debug
     extra_hosts:

@@ -139,6 +139,10 @@ USER user
 # Activate virtual environment.
 ENV PATH="/app/venv/bin:$PATH"
 
+# Reported as service.version. Pass build metadata, e.g. --build-arg APP_VERSION=$(git describe).
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 # Plugin Arch gRPC Server Port.
 EXPOSE 6565
 
